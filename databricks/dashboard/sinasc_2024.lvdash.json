@@ -1,0 +1,633 @@
+{
+  "datasets": [
+    {
+      "name": "ds_indicadores",
+      "displayName": "Indicadores SINASC",
+      "queryLines": [
+        "SELECT * FROM workspace.sinasc.vw_indicadores"
+      ],
+      "columns": [
+        {
+          "displayName": "pct_cesareas",
+          "description": "",
+          "expression": "try_divide(SUM(`cesareas`), SUM(`den_parto`))"
+        },
+        {
+          "displayName": "pct_pre_natal_7",
+          "description": "",
+          "expression": "try_divide(SUM(`pre_natal_7`), SUM(`den_pre_natal`))"
+        },
+        {
+          "displayName": "pct_prematuros",
+          "description": "",
+          "expression": "try_divide(SUM(`prematuros`), SUM(`den_gestacao`))"
+        },
+        {
+          "displayName": "pct_baixo_peso",
+          "description": "",
+          "expression": "try_divide(SUM(`baixo_peso`), SUM(`den_peso`))"
+        },
+        {
+          "displayName": "pct_maes_adolescentes",
+          "description": "",
+          "expression": "try_divide(SUM(`maes_adolescentes`), SUM(`den_idade`))"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "visao_geral",
+      "displayName": "Visão geral",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Nascidos vivos no Brasil, 2024\n",
+                "Por residência da mãe. Percentuais calculados sem os registros ignorados ou vazios. Fonte: SINASC, Ministério da Saúde."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_regiao",
+            "queries": [
+              {
+                "name": "q_regiao",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "regiao",
+                      "expression": "`regiao`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "regiao",
+                    "displayName": "Região",
+                    "queryName": "q_regiao"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Região"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_nome_uf",
+            "queries": [
+              {
+                "name": "q_nome_uf",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "nome_uf",
+                      "expression": "`nome_uf`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "nome_uf",
+                    "displayName": "Estado",
+                    "queryName": "q_nome_uf"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Estado"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "n_nascidos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "sum(nascidos_vivos)",
+                      "expression": "SUM(`nascidos_vivos`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(nascidos_vivos)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": {
+                      "type": "none"
+                    },
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  },
+                  "displayName": "Nascidos vivos"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Nascidos vivos"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "n_cesareas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "measure(pct_cesareas)",
+                      "expression": "MEASURE(`pct_cesareas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(pct_cesareas)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Partos cesáreos"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Partos cesáreos"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 3,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "n_prenatal",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "measure(pct_pre_natal_7)",
+                      "expression": "MEASURE(`pct_pre_natal_7`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(pct_pre_natal_7)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Mães com 7 ou mais consultas de pré-natal"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mães com 7 ou mais consultas de pré-natal"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "n_prematuros",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "measure(pct_prematuros)",
+                      "expression": "MEASURE(`pct_prematuros`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(pct_prematuros)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Prematuros (menos de 37 semanas)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Prematuros (menos de 37 semanas)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "n_peso",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "measure(pct_baixo_peso)",
+                      "expression": "MEASURE(`pct_baixo_peso`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(pct_baixo_peso)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Baixo peso (menos de 2.500 g)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Baixo peso (menos de 2.500 g)"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 6,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "n_adolescentes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "measure(pct_maes_adolescentes)",
+                      "expression": "MEASURE(`pct_maes_adolescentes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(pct_maes_adolescentes)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Mães com menos de 20 anos"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mães com menos de 20 anos"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "b_cesareas_uf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "nome_uf",
+                      "expression": "`nome_uf`"
+                    },
+                    {
+                      "name": "measure(pct_cesareas)",
+                      "expression": "MEASURE(`pct_cesareas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(pct_cesareas)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Percentual"
+                },
+                "y": {
+                  "fieldName": "nome_uf",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Estado"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Partos cesáreos por estado"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 3,
+            "height": 16
+          }
+        },
+        {
+          "widget": {
+            "name": "b_prenatal_regiao",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "regiao",
+                      "expression": "`regiao`"
+                    },
+                    {
+                      "name": "measure(pct_pre_natal_7)",
+                      "expression": "MEASURE(`pct_pre_natal_7`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(pct_pre_natal_7)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Percentual"
+                },
+                "y": {
+                  "fieldName": "regiao",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Região"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "7 ou mais consultas de pré-natal por região"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 9,
+            "width": 3,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "l_nascidos_mes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_indicadores",
+                  "fields": [
+                    {
+                      "name": "monthly(mes)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `mes`)"
+                    },
+                    {
+                      "name": "sum(nascidos_vivos)",
+                      "expression": "SUM(`nascidos_vivos`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(mes)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Mês"
+                },
+                "y": {
+                  "fieldName": "sum(nascidos_vivos)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": {
+                      "type": "none"
+                    },
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Nascidos vivos"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Nascidos vivos por mês"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 17,
+            "width": 3,
+            "height": 8
+          }
+        }
+      ]
+    }
+  ]
+}
