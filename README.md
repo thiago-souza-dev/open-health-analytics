@@ -4,7 +4,7 @@
 
 An analytics platform for Brazilian **open health data**. It starts with SINASC 2024, the national registry of live births: **2,389,325 records**.
 
-- **Data pipeline (done):** a **Databricks lakehouse** with Bronze, Silver and Gold layers, data quality checks and an orchestrated job
+- **Data pipeline (done):** a **Databricks lakehouse** with Bronze, Silver and Gold layers, data quality checks and an orchestrated job. Built in SQL and rebuilt in **PySpark**
 - **Dashboard and Genie agent (done):** health indicators by region, state and month, plus questions in natural language
 - **REST API (planned):** health indicators by municipality and period
 - **AI Data Analyst Agent (planned):** answers questions with read-only SQL through controlled tools, and shows the SQL behind every answer
@@ -43,6 +43,20 @@ A Lakeflow Job runs four tasks in order: `bronze`, `silver`, `gold` and `validac
 
 I checked these numbers against a separate calculation made directly from the source file.
 
+## SQL and PySpark
+
+The pipeline exists in two versions. The job runs the SQL version. I rebuilt it in PySpark and compared the two, layer by layer, with `exceptAll`: **the Bronze, Silver and Gold tables have the same rows** (in Bronze, the load time is not compared).
+
+| Layer | SQL | PySpark |
+|---|---|---|
+| Bronze | [01_bronze.sql](databricks/sql/01_bronze.sql) | [01_bronze_pyspark.py](databricks/pyspark/01_bronze_pyspark.py) |
+| Exploration | - | [02_exploration_pyspark.py](databricks/pyspark/02_exploration_pyspark.py) |
+| Silver | [02_silver.sql](databricks/sql/02_silver.sql) | [03_silver_pyspark.py](databricks/pyspark/03_silver_pyspark.py) |
+| Gold | [03_gold.sql](databricks/sql/03_gold.sql) | [04_gold_pyspark.py](databricks/pyspark/04_gold_pyspark.py) |
+| Validation | [04_validation.sql](databricks/sql/04_validation.sql) | [05_validation_pyspark.py](databricks/pyspark/05_validation_pyspark.py) |
+
+In PySpark, one function decodes all the coded columns, and the Gold aggregations come from a dictionary. A new indicator based on an existing flag needs only one new line.
+
 ## Design decisions
 
 - **Bronze keeps everything as text.** Type inference would remove leading zeros from codes and dates.
@@ -60,20 +74,22 @@ You need a free [Databricks Free Edition](https://www.databricks.com/learn/free-
 4. Run `databricks/setup/02_indicators_view.sql`.
 5. Create a job with four **SQL file** tasks, one for each file in `databricks/sql/`. Each task depends on the previous one.
 6. Import `databricks/dashboard/sinasc_2024.lvdash.json` in **Dashboards > Import dashboard from file**.
+7. Optional: import the files in `databricks/pyspark/` as notebooks and run them in order, after the SQL files. They write to separate tables that end in `_py`.
 
 Table and column names are in Portuguese, close to the original dataset.
 
 ## Tech stack
 
-**In use:** Databricks (SQL, Delta Lake, Unity Catalog, Lakeflow Jobs, AI/BI dashboards, Genie)
+**In use:** Databricks (SQL, PySpark, Delta Lake, Unity Catalog, Lakeflow Jobs, AI/BI dashboards, Genie)
 
-**Planned:** PySpark · Node.js · TypeScript · Express · Zod · Anthropic Claude API (tool use) · Vitest · GitHub Actions
+**Planned:** Node.js · TypeScript · Express · Zod · Anthropic Claude API (tool use) · Vitest · GitHub Actions
 
 ## Roadmap
 
 - [x] **Phase 0:** data source and architecture design
 - [x] **Phase 1:** Databricks pipeline, dashboard and Genie agent
-- [ ] **Phase 1.1:** municipality names, more years and a PySpark step
+- [x] **Phase 1.1:** pipeline rebuilt in PySpark
+- [ ] **Phase 1.2:** municipality names and more years
 - [ ] **Phase 2:** indicators API with tests and CI
 - [ ] **Phase 3:** AI Data Analyst Agent (`POST /ask`) with safety guardrails and an evaluation set
 - [ ] **Phase 4:** demo and deployment
