@@ -45,7 +45,7 @@ I checked these numbers against a separate calculation made directly from the so
 
 ## SQL and PySpark
 
-The pipeline exists in two versions. The job runs the SQL version. I rebuilt it in PySpark and compared the two, layer by layer, with `exceptAll`: **the Bronze, Silver and Gold tables have the same rows** (in Bronze, the load time is not compared).
+The pipeline exists in two versions. Each one has its own job, with the same four steps. I built it in SQL first, then rebuilt it in PySpark and compared the two, layer by layer, with `exceptAll`: **the Bronze, Silver and Gold tables have the same rows** (in Bronze, the load time is not compared).
 
 | Layer | SQL | PySpark |
 |---|---|---|
@@ -54,6 +54,9 @@ The pipeline exists in two versions. The job runs the SQL version. I rebuilt it 
 | Silver | [02_silver.sql](databricks/sql/02_silver.sql) | [03_silver_pyspark.py](databricks/pyspark/03_silver_pyspark.py) |
 | Gold | [03_gold.sql](databricks/sql/03_gold.sql) | [04_gold_pyspark.py](databricks/pyspark/04_gold_pyspark.py) |
 | Validation | [04_validation.sql](databricks/sql/04_validation.sql) | [05_validation_pyspark.py](databricks/pyspark/05_validation_pyspark.py) |
+| Comparison | - | [06_compare_with_sql.py](databricks/pyspark/06_compare_with_sql.py) |
+
+The exploration and comparison notebooks run by hand, outside the job.
 
 In PySpark, one function decodes all the coded columns, and the Gold aggregations come from a dictionary. A new indicator based on an existing flag needs only one new line.
 
@@ -74,7 +77,7 @@ You need a free [Databricks Free Edition](https://www.databricks.com/learn/free-
 4. Run `databricks/setup/02_indicators_view.sql`.
 5. Create a job with four **SQL file** tasks, one for each file in `databricks/sql/`. Each task depends on the previous one.
 6. Import `databricks/dashboard/sinasc_2024.lvdash.json` in **Dashboards > Import dashboard from file**.
-7. Optional: import the files in `databricks/pyspark/` as notebooks and run them in order, after the SQL files. They write to separate tables that end in `_py`.
+7. Optional: import the files in `databricks/pyspark/` as notebooks and create a second job with four **Notebook** tasks: `01`, `03`, `04` and `05`, in this order. They write to separate tables that end in `_py`. Then run `06` to compare them with the SQL tables.
 
 Table and column names are in Portuguese, close to the original dataset.
 

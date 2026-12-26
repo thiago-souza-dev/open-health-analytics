@@ -73,26 +73,3 @@ silver = (
     .option("overwriteSchema", True)
     .saveAsTable("workspace.sinasc.silver_nascidos_py")
 )
-
-# COMMAND ----------
-
-# MAGIC %md
-# MAGIC ## Compare with the SQL version
-
-# COMMAND ----------
-
-df_sql = spark.table("workspace.sinasc.silver_nascidos")
-df_py = spark.table("workspace.sinasc.silver_nascidos_py")
-
-print("SQL:        ", df_sql.count())
-print("PySpark:    ", df_py.count())
-print("Same schema:", df_sql.dtypes == df_py.dtypes)
-print("Differences:", df_sql.exceptAll(df_py).count())
-
-display(
-    df_py.agg(
-        F.sum("fl_cesarea").alias("csections"),
-        F.count("fl_cesarea").alias("valid_deliveries"),
-        F.round(F.avg("fl_cesarea") * 100, 2).alias("pct_csection"),
-    )
-)

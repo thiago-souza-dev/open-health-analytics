@@ -1,23 +1,11 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # 02 | Exploration
-# MAGIC Loads the states table and explores the Bronze data before cleaning it.
+# MAGIC Explores the Bronze data before cleaning it. This notebook is not part of the pipeline.
 
 # COMMAND ----------
 
 from pyspark.sql import functions as F
-
-(
-    spark.read
-    .format("csv")
-    .option("sep", ";")
-    .option("header", True)
-    .option("inferSchema", False)
-    .load("/Volumes/workspace/sinasc/arquivos/estados.csv")
-    .write
-    .mode("overwrite")
-    .saveAsTable("workspace.sinasc.dim_estado_py")
-)
 
 births = spark.table("workspace.sinasc.bronze_nascidos_py")
 states = spark.table("workspace.sinasc.dim_estado_py")

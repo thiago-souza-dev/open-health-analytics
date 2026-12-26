@@ -1,7 +1,7 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # 01 | Bronze
-# MAGIC Loads the source file exactly as it came, with all columns as text.
+# MAGIC Loads the source files exactly as they came, with all columns as text.
 
 # COMMAND ----------
 
@@ -35,18 +35,15 @@ df_bronze = df_raw.withColumn("carregado_em", F.current_timestamp())
 
 # COMMAND ----------
 
-# MAGIC %md
-# MAGIC ## Compare with the SQL version
-# MAGIC The load time is left out because it is different in each table.
-
-# COMMAND ----------
-
-df_sql = spark.table("workspace.sinasc.bronze_nascidos")
-df_py = spark.table("workspace.sinasc.bronze_nascidos_py")
-
-print("SQL:    ", df_sql.count())
-print("PySpark:", df_py.count())
-
-cols = df_raw.columns
-diff = df_sql.select(cols).exceptAll(df_py.select(cols)).count()
-print("Differences:", diff)
+# States and regions, used by the validation and the analysis
+(
+    spark.read
+    .format("csv")
+    .option("sep", ";")
+    .option("header", True)
+    .option("inferSchema", False)
+    .load("/Volumes/workspace/sinasc/arquivos/estados.csv")
+    .write
+    .mode("overwrite")
+    .saveAsTable("workspace.sinasc.dim_estado_py")
+)

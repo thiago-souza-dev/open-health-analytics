@@ -45,33 +45,3 @@ gold = (
     .option("overwriteSchema", True)
     .saveAsTable("workspace.sinasc.gold_indicadores_py")
 )
-
-# COMMAND ----------
-
-# MAGIC %md
-# MAGIC ## Compare with the SQL version
-
-# COMMAND ----------
-
-df_sql = spark.table("workspace.sinasc.gold_indicadores")
-df_py = spark.table("workspace.sinasc.gold_indicadores_py")
-
-print("SQL:         ", df_sql.count())
-print("PySpark:     ", df_py.count())
-print("Same schema: ", df_sql.dtypes == df_py.dtypes)
-print("Differences: ", df_sql.exceptAll(df_py).count())
-print("Total births:", df_py.agg(F.sum("nascidos_vivos")).first()[0])
-
-# COMMAND ----------
-
-# MAGIC %md
-# MAGIC ## Indicators for Brazil
-
-# COMMAND ----------
-
-percentages = [
-    F.round(F.sum(numerator) / F.sum(denominator) * 100, 2).alias(f"pct_{numerator}")
-    for numerator, denominator in INDICATORS.values()
-]
-
-display(df_py.agg(*percentages))
